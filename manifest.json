@@ -7,6 +7,6 @@
   "css": "style.css",
   "generate_interceptor": "sceneDropInterceptor",
   "author": "TurnSide",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "homePage": ""
 }

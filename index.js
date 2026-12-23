@@ -599,6 +599,8 @@ async function callProfileStream({
     throw new Error("ConnectionManagerRequestService를 찾을 수 없습니다.");
   }
 
+  const safeMaxTokens = Math.max(Number(maxTokens) || 0, 4096);
+
   const messages = [
     { role: "system", content: systemPrompt },
     { role: "user", content: userPrompt },
@@ -609,7 +611,7 @@ async function callProfileStream({
     res = await service.sendRequest(
       s.profileId,
       messages,
-      maxTokens,
+      safeMaxTokens,
       {
         stream: true,
         signal,
@@ -624,7 +626,7 @@ async function callProfileStream({
     res = await service.sendRequest(
       s.profileId,
       messages,
-      maxTokens,
+      safeMaxTokens,
       {
         stream: false,
         signal,
