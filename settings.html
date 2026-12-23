@@ -1,0 +1,114 @@
+<div class="sd-settings">
+  <div class="inline-drawer">
+    <div class="inline-drawer-toggle inline-drawer-header">
+      <b>🫧 턴사이 (TurnSide)</b>
+      <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+    </div>
+    <div class="inline-drawer-content">
+      <div class="sd-card">
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🟢 확장 켜기</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_enabled" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🚀 메시지 전송 시 자동 드롭</span>
+            <span class="sd-hint">비행기를 누르면 입력창 위에 아이콘이 뜹니다</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_auto_drop" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🫧 페르소나 TMI 포함</span>
+            <span class="sd-hint">켜면 페르소나 본인의 소소한 발견·TMI도 뜹니다 (사칭 금지파는 OFF 권장)</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_include_persona" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🏷️ 아이콘 아래 짧은 이름 표시</span>
+            <span class="sd-hint">끄면 도트 아이콘만 깔끔하게 뜹니다</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_show_labels" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🔊 뿅뿅 효과음</span>
+            <span class="sd-hint">등장·터치·채택·닫기 시 귀여운 효과음 재생</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_sfx" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+
+        <label class="sd-toggle-row">
+          <div class="sd-toggle-text">
+            <span class="sd-toggle-label">🪄 요술봉 메뉴에 아카이브 추가</span>
+          </div>
+          <span class="sd-switch">
+            <input id="sd_wand_menu" type="checkbox" />
+            <span class="sd-slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="sd-card">
+        <div class="sd-card-title">🔌 가벼운 모델 연결 프로필</div>
+        <div class="sd-hint" style="margin-bottom: 6px;">빠르고 저렴한 모델(Flash / Haiku / GLM-Flash 등)을 추천해요</div>
+        <div class="sd-inline">
+          <select id="sd_profile" class="text_pole">
+            <option value="">-- 연결 프로필 선택 --</option>
+          </select>
+          <button id="sd_refresh_profiles" type="button" class="menu_button" title="프로필 새로고침">🔄</button>
+        </div>
+      </div>
+
+      <div class="sd-card">
+        <div class="sd-card-title">⚙️ 드롭 설정</div>
+        <div class="sd-field">
+          <label for="sd_drop_count">한 번에 뜰 아이콘 개수</label>
+          <select id="sd_drop_count" class="text_pole">
+            <option value="3">3개 (추천 · 모바일 깔끔)</option>
+            <option value="4">4개 (풍부하게)</option>
+          </select>
+        </div>
+        <div class="sd-field">
+          <label for="sd_output_lang">상세 내용 출력 언어</label>
+          <select id="sd_output_lang" class="text_pole">
+            <option value="ko">한국어</option>
+            <option value="auto">채팅 원문 언어 따라가기</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sd-card">
+        <div class="sd-btn-grid">
+          <button id="sd_test_drop" type="button" class="menu_button">🎲 지금 바로 띄우기</button>
+          <button id="sd_open_archive" type="button" class="menu_button">📚 아카이브 열기</button>
+          <button id="sd_test_conn" type="button" class="menu_button">🔌 연결 테스트</button>
+          <button id="sd_clear_queue" type="button" class="menu_button">🧹 예약 비우기</button>
+        </div>
+        <div id="sd_status" class="sd-hint" style="margin-top: 8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,705 @@
+/* =========================================================
+   🫧 턴사이 (TurnSide) - SillyTavern Theme-Adaptive UI
+   ========================================================= */
+
+:root {
+  --sd-bg: var(--SmartThemeBlurTintColor, rgba(24, 26, 36, 0.92));
+  --sd-fg: var(--SmartThemeBodyColor, #f1f3f8);
+  --sd-em: var(--SmartThemeEmColor, var(--SmartThemeBodyColor, #f1f3f8));
+  --sd-border: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+  --sd-accent: var(--SmartThemeQuoteColor, #7c9cff);
+  --sd-shadow: var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.4));
+}
+
+.sd-settings .sd-card {
+  background: color-mix(in srgb, var(--sd-bg) 70%, transparent);
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  color: var(--sd-fg);
+}
+
+.sd-settings .sd-card-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.sd-settings .sd-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.sd-settings .sd-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sd-settings .sd-toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sd-settings .sd-hint {
+  font-size: 11px;
+  opacity: 0.72;
+  line-height: 1.35;
+}
+
+.sd-settings .sd-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sd-settings .sd-inline select {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-settings .sd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.sd-settings .sd-field:last-child {
+  margin-bottom: 0;
+}
+
+.sd-settings .sd-field label {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.sd-settings .sd-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Toggle Switch */
+.sd-switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+.sd-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sd-slider {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--sd-fg) 22%, transparent);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.sd-slider::before {
+  content: "";
+  position: absolute;
+  height: 15px;
+  width: 15px;
+  left: 3px;
+  bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.sd-switch input:checked + .sd-slider {
+  background: var(--sd-accent);
+}
+
+.sd-switch input:checked + .sd-slider::before {
+  transform: translateX(17px);
+}
+
+/* =========================================================
+   입력창 위 도트 아이콘 드롭 바 (#sd_dock)
+   ========================================================= */
+#sd_dock {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 10px 4px;
+  pointer-events: none;
+  z-index: 35;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#sd_dock.sd-hidden {
+  display: none !important;
+}
+
+.sd-dock-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+/* 로딩 인디케이터 */
+.sd-loading-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--sd-fg);
+  font-size: 11.5px;
+  box-shadow: 0 4px 14px var(--sd-shadow);
+  animation: sdFadeIn 0.2s ease;
+}
+
+.sd-loading-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--sd-accent);
+  animation: sdPulse 1s infinite ease-in-out;
+}
+
+/* 개별 드롭 아이템 */
+.sd-drop-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--sd-fg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sd-drop-item.is-entering {
+  animation: sdDropBounce 0.38s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.sd-mini-loading {
+  width: 24px;
+  height: 24px;
+  margin-top: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--sd-border);
+  background: var(--sd-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px var(--sd-shadow);
+}
+
+.sd-icon-orb {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sd-bg);
+  border: 1.5px solid var(--sd-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 5px 14px var(--sd-shadow);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  animation: sdFloat 3.2s ease-in-out infinite;
+}
+
+.sd-drop-item:nth-child(even) .sd-icon-orb {
+  animation-delay: 0.8s;
+}
+
+.sd-drop-item:hover .sd-icon-orb,
+.sd-drop-item:active .sd-icon-orb {
+  transform: translateY(-3px) scale(1.06);
+  border-color: var(--sd-accent);
+}
+
+.sd-drop-item.is-world .sd-icon-orb {
+  border-color: color-mix(in srgb, #60b8ff 55%, var(--sd-border));
+}
+
+.sd-drop-item.is-scene .sd-icon-orb {
+  border-color: color-mix(in srgb, #f5b969 55%, var(--sd-border));
+}
+
+.sd-drop-item.is-char .sd-icon-orb {
+  border-color: color-mix(in srgb, #c892ff 55%, var(--sd-border));
+}
+
+.sd-drop-item.is-gaze .sd-icon-orb {
+  border-color: color-mix(in srgb, #ff8fb8 58%, var(--sd-border));
+}
+
+.sd-drop-item.is-persona .sd-icon-orb {
+  border-color: color-mix(in srgb, #63d8b4 58%, var(--sd-border));
+}
+
+.sd-drop-item.is-opened .sd-icon-orb {
+  opacity: 0.78;
+  animation: none;
+}
+
+.sd-drop-item.is-queued .sd-icon-orb {
+  opacity: 1;
+  border-color: #f4b942;
+  box-shadow: 0 0 0 2px rgba(244, 185, 66, 0.28), 0 6px 16px rgba(244, 185, 66, 0.25);
+}
+
+.sd-pixel-svg {
+  width: 24px;
+  height: 24px;
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.sd-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.sd-badge-opened {
+  background: color-mix(in srgb, var(--sd-fg) 65%, var(--sd-bg));
+  color: var(--sd-bg);
+}
+
+.sd-badge-queued {
+  background: #f4b942;
+  color: #1f1907;
+}
+
+.sd-label {
+  max-width: 68px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  color: var(--sd-fg);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.sd-dock-close {
+  width: 24px;
+  height: 24px;
+  margin-top: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--sd-border);
+  background: var(--sd-bg);
+  color: var(--sd-fg);
+  opacity: 0.72;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.sd-dock-close:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+/* =========================================================
+   상세 카드 (바텀 시트 / 실리태번 테마 연동)
+   ========================================================= */
+#sd_card_backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 2147483000 !important;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  animation: sdFadeIn 0.16s ease;
+}
+
+#sd_card_backdrop.sd-hidden {
+  display: none !important;
+}
+
+.sd-card-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: color-mix(in srgb, var(--sd-bg) 96%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--sd-fg);
+  border: 1px solid var(--sd-border);
+  border-radius: 18px;
+  padding: 15px 16px 14px;
+  box-shadow: 0 16px 40px var(--sd-shadow);
+  animation: sdSheetUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.sd-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sd-card-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
+  border: 1px solid var(--sd-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sd-card-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-card-cat {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.sd-card-cat.is-scene {
+  background: rgba(245, 185, 105, 0.2);
+  color: color-mix(in srgb, #e59c3c 72%, var(--sd-fg));
+}
+
+.sd-card-cat.is-world {
+  background: rgba(96, 184, 255, 0.2);
+  color: color-mix(in srgb, #3ea2f5 72%, var(--sd-fg));
+}
+
+.sd-card-cat.is-char {
+  background: rgba(200, 146, 255, 0.2);
+  color: color-mix(in srgb, #a96cf0 72%, var(--sd-fg));
+}
+
+.sd-card-cat.is-gaze {
+  background: rgba(255, 143, 184, 0.2);
+  color: color-mix(in srgb, #e86295 72%, var(--sd-fg));
+}
+
+.sd-card-cat.is-persona {
+  background: rgba(99, 216, 180, 0.2);
+  color: color-mix(in srgb, #2fb58c 72%, var(--sd-fg));
+}
+
+.sd-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+  color: var(--sd-fg);
+}
+
+.sd-card-body {
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--sd-fg);
+  background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sd-border) 75%, transparent);
+  border-radius: 12px;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+
+.sd-card-body.is-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  opacity: 0.78;
+  font-size: 12.5px;
+  gap: 8px;
+}
+
+.sd-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sd-btn {
+  border: 1px solid var(--sd-border);
+  background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
+  color: var(--sd-fg);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.sd-btn:active {
+  transform: scale(0.97);
+}
+
+.sd-btn-primary {
+  flex: 1;
+  background: color-mix(in srgb, var(--sd-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--sd-accent) 60%, var(--sd-border));
+  color: var(--sd-fg);
+}
+
+.sd-btn-primary.is-queued {
+  background: rgba(244, 185, 66, 0.24);
+  border-color: rgba(244, 185, 66, 0.78);
+  color: var(--sd-fg);
+}
+
+.sd-btn-ghost {
+  background: color-mix(in srgb, var(--sd-fg) 5%, transparent);
+}
+
+/* =========================================================
+   아카이브 모달 (초경량 유지 · 테마 연동)
+   ========================================================= */
+.sd-archive-wrap {
+  text-align: left;
+  max-height: 66vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--sd-fg);
+}
+
+.sd-archive-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sd-archive-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.sd-archive-card {
+  background: color-mix(in srgb, var(--sd-fg) 5%, transparent);
+  border: 1px solid var(--sd-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.sd-archive-card.is-queued {
+  border-color: rgba(244, 185, 66, 0.72);
+}
+
+.sd-archive-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sd-archive-card-title {
+  font-weight: 700;
+  font-size: 13px;
+  flex: 1;
+}
+
+.sd-archive-card-time {
+  font-size: 10.5px;
+  opacity: 0.6;
+}
+
+.sd-archive-card-body {
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  opacity: 0.92;
+  margin-bottom: 8px;
+}
+
+.sd-archive-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* 실리태번 기본 .menu_button 세로 찌그러짐 방지 */
+.sd-archive-wrap .menu_button {
+  width: auto !important;
+  min-width: max-content !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.sd-settings .sd-btn-grid .menu_button {
+  width: 100% !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+
+.sd-empty {
+  text-align: center;
+  padding: 28px 12px;
+  opacity: 0.65;
+  font-size: 13px;
+}
+
+/* =========================================================
+   애니메이션
+   ========================================================= */
+@keyframes sdDropBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sdFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes sdFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sdSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sdPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (max-width: 600px) {
+  #sd_card_backdrop {
+    align-items: center;
+    padding: 16px 12px max(20px, env(safe-area-inset-bottom));
+  }
+  .sd-card-sheet {
+    max-height: 80dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .sd-card-body {
+    max-height: 48dvh;
+  }
+}
+
+@media (max-width: 520px) {
+  #sd_dock {
+    gap: 8px;
+    padding: 5px 6px 3px;
+  }
+  .sd-dock-inner {
+    gap: 8px;
+  }
+  .sd-icon-orb {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .sd-pixel-svg {
+    width: 22px;
+    height: 22px;
+  }
+  .sd-label {
+    max-width: 62px;
+    font-size: 10px;
+  }
+}

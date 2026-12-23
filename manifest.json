@@ -1,0 +1,12 @@
+{
+  "display_name": "🫧 턴사이 (TurnSide)",
+  "loading_order": 50,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "generate_interceptor": "sceneDropInterceptor",
+  "author": "TurnSide",
+  "version": "0.6.0",
+  "homePage": ""
+}
