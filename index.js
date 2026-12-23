@@ -1453,7 +1453,7 @@ function syncWandMenuButton() {
   item.id = "sd_wand_menu_item";
   item.className = "list-group-item flex-container flexGap5 interactable";
   item.tabIndex = 0;
-  item.innerHTML = `<i class="fa-solid fa-sparkles"></i><span>🫧 턴사이 아카이브</span>`;
+  item.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:1.25em;font-size:1.05em;line-height:1;">🫧</span><span>턴사이 아카이브</span>`;
   item.addEventListener("click", () => {
     jQuery("#extensionsMenu").hide();
     openArchiveModal();
