@@ -8,6 +8,7 @@ import {
   setExtensionPrompt,
   extension_prompt_types,
   extension_prompt_roles,
+  getRequestHeaders,
 } from "../../../../script.js";
 
 const MODULE_NAME = "scene_drop";
@@ -1131,6 +1132,8 @@ function renderCardContent(item) {
   const backdrop = ensureCardBackdrop();
   const queued = isItemQueued(item.id);
   const catMeta = getCategoryMeta(item.category);
+  const hasFavNote = Boolean(window.FavoriteNoteAPI?.isAvailable && typeof window.FavoriteNoteAPI.saveTurnSideItem === "function");
+  const savedInFav = hasFavNote && Boolean(window.FavoriteNoteAPI.hasTurnSideItem?.(item.id));
 
   const isCanonType = item.category === "char" || item.category === "gaze" || item.category === "persona";
   const adoptLabel = isCanonType
@@ -1155,6 +1158,11 @@ function renderCardContent(item) {
         <button type="button" class="sd-btn sd-btn-primary ${queued ? "is-queued" : ""}" id="sd_card_queue">
           ${adoptLabel}
         </button>
+        ${
+          hasFavNote
+            ? `<button type="button" class="sd-btn sd-btn-fav ${savedInFav ? "is-saved" : ""}" id="sd_card_fav" title="${savedInFav ? "정실노트에서 보관 해제" : "정실노트에 영구 보관"}">${savedInFav ? "💌 보관됨" : "💌 보관"}</button>`
+            : ""
+        }
         <button type="button" class="sd-btn sd-btn-ghost" id="sd_card_copy" title="복사">📋</button>
         <button type="button" class="sd-btn sd-btn-ghost" id="sd_card_close">닫기</button>
       </div>
@@ -1184,6 +1192,25 @@ function renderCardContent(item) {
     if (nowQueued) {
       toastr?.success?.("다음 메시지를 보낼 때 자연스럽게 반영됩니다.", "🫧 턴사이");
     }
+  });
+
+  backdrop.querySelector("#sd_card_fav")?.addEventListener("click", () => {
+    if (!window.FavoriteNoteAPI?.saveTurnSideItem) return;
+    const already = Boolean(window.FavoriteNoteAPI.hasTurnSideItem?.(item.id));
+    if (already) {
+      window.FavoriteNoteAPI.removeTurnSideItem?.(item.id);
+      playSfx("close");
+      toastr?.info?.("정실노트 보관을 해제했습니다.", "🫧 턴사이 × 💌 정실노트");
+    } else {
+      const res = window.FavoriteNoteAPI.saveTurnSideItem(item);
+      if (res?.ok) {
+        playSfx("pin");
+        toastr?.success?.(`💌 정실노트(${res.charName || "현재 캐릭터"})에 영구 보관했습니다!`, "🫧 턴사이 × 💌 정실노트");
+      } else {
+        toastr?.warning?.("현재 선택된 캐릭터가 없어 보관할 수 없습니다.", "🫧 턴사이");
+      }
+    }
+    renderCardContent(item);
   });
 }
 
@@ -1321,6 +1348,8 @@ async function openArchiveModal() {
             .map((item) => {
               const queued = isItemQueued(item.id);
               const catMeta = getCategoryMeta(item.category);
+              const hasFavNote = Boolean(window.FavoriteNoteAPI?.isAvailable && typeof window.FavoriteNoteAPI.saveTurnSideItem === "function");
+              const savedInFav = hasFavNote && Boolean(window.FavoriteNoteAPI.hasTurnSideItem?.(item.id));
               return `
                 <div class="sd-archive-card ${queued ? "is-queued" : ""}" data-arch-id="${escapeHtml(item.id)}">
                   <div class="sd-archive-card-head">
@@ -1331,6 +1360,11 @@ async function openArchiveModal() {
                   <div class="sd-archive-card-body">${formatCardText(item.content)}</div>
                   <div class="sd-archive-card-actions">
                     <button type="button" class="menu_button sd-arch-queue">${queued ? "✅ 예약 취소" : "📌 다음 턴 넣기"}</button>
+                    ${
+                      hasFavNote
+                        ? `<button type="button" class="menu_button sd-arch-fav">${savedInFav ? "💌 보관됨" : "💌 정실노트"}</button>`
+                        : ""
+                    }
                     <button type="button" class="menu_button sd-arch-del" title="삭제">🗑️</button>
                   </div>
                 </div>
@@ -1368,6 +1402,23 @@ async function openArchiveModal() {
           toggleQueueItem(found);
           renderList();
         }
+      });
+      card.querySelector(".sd-arch-fav")?.addEventListener("click", () => {
+        const found = getChatArchive().find((a) => a.id === id);
+        if (!found || !window.FavoriteNoteAPI?.saveTurnSideItem) return;
+        const already = Boolean(window.FavoriteNoteAPI.hasTurnSideItem?.(found.id));
+        if (already) {
+          window.FavoriteNoteAPI.removeTurnSideItem?.(found.id);
+          playSfx("close");
+          toastr?.info?.("정실노트 보관을 해제했습니다.", "🫧 턴사이 × 💌 정실노트");
+        } else {
+          const res = window.FavoriteNoteAPI.saveTurnSideItem(found);
+          if (res?.ok) {
+            playSfx("pin");
+            toastr?.success?.("💌 정실노트에 영구 보관했습니다!", "🫧 턴사이 × 💌 정실노트");
+          }
+        }
+        renderList();
       });
       card.querySelector(".sd-arch-del")?.addEventListener("click", () => {
         const s = getSettings();
@@ -1448,6 +1499,39 @@ async function testConnection() {
   }
 }
 
+async function selfUpdateExtension() {
+  const statusEl = document.getElementById("sd_status");
+  if (statusEl) statusEl.textContent = "⏳ 업데이트 확인 중...";
+  const headers = getRequestHeaders();
+  const tryReq = async (global) => {
+    const res = await fetch("/api/extensions/update", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ extensionName: "st-turnside", global }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  };
+
+  try {
+    let data;
+    try {
+      data = await tryReq(false);
+    } catch {
+      data = await tryReq(true);
+    }
+    const msg = data?.isUpToDate
+      ? "✅ 이미 최신 버전입니다!"
+      : "✅ 업데이트 완료! 새로고침(F5) 하시면 바로 적용됩니다.";
+    if (statusEl) statusEl.textContent = msg;
+    toastr?.success?.(msg, "🫧 턴사이");
+  } catch (err) {
+    const msg = `업데이트 실패: ${err?.message || "오류"}`;
+    if (statusEl) statusEl.textContent = msg;
+    toastr?.error?.(msg, "🫧 턴사이");
+  }
+}
+
 async function loadSettingsUI() {
   const htmlUrl = new URL("./settings.html", import.meta.url).href;
   const html = await fetch(htmlUrl).then((r) => r.text());
@@ -1506,6 +1590,9 @@ async function loadSettingsUI() {
   });
   document.getElementById("sd_test_conn")?.addEventListener("click", () => {
     testConnection();
+  });
+  document.getElementById("sd_update_ext")?.addEventListener("click", () => {
+    selfUpdateExtension();
   });
   document.getElementById("sd_clear_queue")?.addEventListener("click", () => {
     queuedItems = [];
@@ -1573,3 +1660,17 @@ jQuery(async () => {
     });
   }
 });
+
+/* =========================================================
+   💌 정실노트 연동 브릿지 (선택적 연동)
+   ========================================================= */
+window.TurnSideAPI = globalThis.TurnSideAPI = {
+  isAvailable: true,
+  isQueued(itemId) {
+    return isItemQueued(itemId);
+  },
+  toggleQueue(item) {
+    if (!item?.content) return false;
+    return toggleQueueItem(item);
+  },
+};
