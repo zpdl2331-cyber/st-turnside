@@ -1615,9 +1615,20 @@ jQuery(async () => {
   await loadSettingsUI();
   ensureDockElement();
 
+  let pendingUserSend = false;
+
+  if (event_types.MESSAGE_SENT) {
+    eventSource.on(event_types.MESSAGE_SENT, () => {
+      pendingUserSend = true;
+    });
+  }
+
   eventSource.on(event_types.GENERATION_STARTED, (type, _opts, dryRun) => {
     if (dryRun) return;
     if (type === "quiet" || type === "impersonate") return;
+    const isUserSend = pendingUserSend;
+    pendingUserSend = false;
+
     const s = getSettings();
     if (!s.enabled) return;
 
@@ -1628,7 +1639,7 @@ jQuery(async () => {
       toastr?.info?.(`📌 채택한 떡밥 ${countToInject}개를 이번 턴에 반영합니다.`, "🫧 턴사이");
     }
 
-    if (s.autoDropOnGenerate) {
+    if (s.autoDropOnGenerate && isUserSend) {
       triggerSceneDrop({ manual: false });
     }
   });
@@ -1639,6 +1650,7 @@ jQuery(async () => {
 
   if (event_types.GENERATION_STOPPED) {
     eventSource.on(event_types.GENERATION_STOPPED, () => {
+      pendingUserSend = false;
       // 생성 중단/에러 시 예약 항목이 증발하지 않도록 소비 표시만 되돌림
       activeConsumedIds.clear();
       syncQueuedPrompt();
@@ -1647,6 +1659,7 @@ jQuery(async () => {
 
   if (event_types.CHAT_CHANGED) {
     eventSource.on(event_types.CHAT_CHANGED, () => {
+      pendingUserSend = false;
       if (activeDropController) activeDropController.abort();
       currentDrops = [];
       isStreamingDrops = false;
